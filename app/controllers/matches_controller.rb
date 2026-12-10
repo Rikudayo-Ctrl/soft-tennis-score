@@ -4,10 +4,10 @@ class MatchesController < ApplicationController
   # GET /matches or /matches.json
 
 
+
 def index
   @matches = Match.left_joins(:games).distinct
 
-  # キーワード検索
   if params[:keyword].present?
     keyword = "%#{params[:keyword].strip}%"
 
@@ -23,6 +23,13 @@ def index
       keyword: keyword
     ).distinct
   end
+
+  # 日付の降順（新しい日付が上）
+  @matches = @matches
+    .order(Arel.sql("matches.date DESC NULLS LAST"))
+    .order(created_at: :desc)
+end
+
 
   # ゲーム・ポイント情報をまとめて取得
   matches = @matches.includes(games: :points).to_a
