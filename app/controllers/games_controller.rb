@@ -128,6 +128,7 @@ class GamesController < ApplicationController
     if p_games >= 4 || q_games >= 4
       @game.p_result = p_games
       @game.q_result = q_games
+      @game.finished_at = Time.current
     end
 
     # 次のゲームへ
@@ -183,7 +184,8 @@ def undo
       # 試合終了状態を解除
       @game.p_result = nil
       @game.q_result = nil
-
+      @game.finished_at = nil
+      
       @game.save!
     end
   end

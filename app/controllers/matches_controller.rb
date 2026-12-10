@@ -3,9 +3,11 @@ class MatchesController < ApplicationController
 
   # GET /matches or /matches.json
 
+
 def index
   @matches = Match.left_joins(:games).distinct
 
+  # キーワード検索
   if params[:keyword].present?
     keyword = "%#{params[:keyword].strip}%"
 
@@ -21,7 +23,43 @@ def index
       keyword: keyword
     ).distinct
   end
+
+  # ゲーム・ポイント情報をまとめて取得
+  matches = @matches.includes(games: :points).to_a
+
+  # 並び替え
+  @matches = matches.sort_by do |match|
+    games = match.games
+
+    # 試合中のゲーム
+    playing_games = games.select do |game|
+      game.points.any? &&
+        game.p_result.nil? &&
+        game.q_result.nil?
+    end
+
+    # 終了したゲーム
+    finished_games = games.select do |game|
+      game.p_result.present? || game.q_result.present?
+    end
+
+    if playing_games.any?
+      # 試合中：更新日時が新しい順
+      [0, -playing_games.map { |g| g.updated_at.to_f }.max]
+
+    elsif finished_games.any?
+      # 終了試合：終了日時が新しい順
+      [1, -finished_games.map {
+        |g| (g.finished_at || g.updated_at).to_f
+      }.max]
+
+    else
+      # 未開始：登録日時が新しい順
+      [2, -match.created_at.to_f]
+    end
+  end
 end
+
 
   # GET /matches/1 or /matches/1.json
 

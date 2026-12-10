@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_07_16_025944) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_08_034415) do
   create_table "games", force: :cascade do |t|
     t.integer "match_id", null: false
     t.integer "number"
@@ -32,6 +32,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_16_025944) do
     t.integer "p_result"
     t.integer "q_result"
     t.string "start_type"
+    t.datetime "finished_at"
     t.index ["match_id"], name: "index_games_on_match_id"
   end
 
