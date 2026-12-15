@@ -32,7 +32,18 @@ class MatchesController < ApplicationController
   # GET /matches/1
   def show
     @match = Match.find(params[:id])
-    @games = @match.games.order(:created_at)
+    @games = @match.games
+      .left_joins(:points)
+      .group("games.id")
+      .order(Arel.sql("
+        CASE
+          WHEN games.finished_at IS NULL AND COUNT(points.id) > 0 THEN 0
+          WHEN games.finished_at IS NOT NULL THEN 1
+          ELSE 2
+        END ASC
+      "))
+      .order(Arel.sql("games.finished_at DESC NULLS LAST"))
+      .order(created_at: :desc)
 
     if params[:q].present?
       keyword = "%#{params[:q]}%"
